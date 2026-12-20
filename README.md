@@ -10,7 +10,7 @@
 
 ---
 
-**TropMol v2.0** provides production-ready, OECD-validated consensus QSAR regression models (`0.5 * HistGradientBoostingRegressor + 0.5 * sparse RBF SVR`) trained on 100% of rigorously curated 2D datasets. Pre-trained `.joblib` model artifacts are decoupled from Git history and downloaded automatically on first use with **SHA-256 verification** (GitHub Releases primary mirror + Zenodo fallback).
+**TropMol v2.0** provides production-ready, OECD-validated consensus QSAR regression models (`0.5 * HistGradientBoostingRegressor + 0.5 * sparse RBF SVR`) trained on 100% of curated 2D datasets. Pre-trained `.joblib` model artifacts are decoupled from Git history and downloaded automatically on first use with **SHA-256 verification** (GitHub Releases primary mirror + Zenodo fallback).
 
 ## Available Modules & Benchmark Summary
 
