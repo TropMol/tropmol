@@ -1,4 +1,4 @@
-"""Extração da representação híbrida completa (RDKit 2D + ECFP4 + Avalon + MACCS)."""
+"""Full hybrid molecular representation extractor (RDKit 2D + ECFP4 + Avalon + MACCS)."""
 
 from __future__ import annotations
 
@@ -13,10 +13,10 @@ _RDKIT_DESC_MAP: dict[str, Callable[[Chem.Mol], float]] = dict(Descriptors.descL
 
 
 class HybridFeaturizer:
-    """Calcula exatamente o vetor híbrido especificado em ``feature_spec`` do artefato.
+    """Computes the exact hybrid feature vector specified by an artifact's ``feature_spec``.
 
-    Mantém ordem de colunas idêntica à usada no treinamento de produção e proíbe
-    imputação silenciosa de NaN/Inf.
+    Preserves the exact column ordering used during production training and forbids
+    silent imputation of NaN/Inf descriptor values.
     """
 
     def __init__(self, feature_spec: dict[str, Any]) -> None:
@@ -46,7 +46,7 @@ class HybridFeaturizer:
         missing = [name for name in self.rdkit_desc_names if name not in _RDKIT_DESC_MAP]
         if missing:
             raise ValueError(
-                f"Descritores RDKit ausentes nesta versão do RDKit: {missing}"
+                f"RDKit descriptors missing in this RDKit version: {missing}"
             )
 
         self._rdkit_funcs = [_RDKIT_DESC_MAP[name] for name in self.rdkit_desc_names]
@@ -57,17 +57,17 @@ class HybridFeaturizer:
 
     @property
     def n_features(self) -> int:
-        """Retorna o número total de features do vetor híbrido."""
+        """Returns the total number of features in the hybrid vector."""
         return len(self.feature_names)
 
     def transform_mols(self, mols: Sequence[Chem.Mol]) -> tuple[np.ndarray, np.ndarray]:
-        """Extrai matriz híbrida (float32) e ECFP4 completo (uint8, 2048b) para o AD.
+        """Extracts the hybrid feature matrix (float32) and full ECFP4 (uint8, 2048b) for AD.
 
         Args:
-            mols: Sequência de objetos ``Chem.Mol`` já padronizados.
+            mols: Sequence of standardized ``Chem.Mol`` objects.
 
         Returns:
-            Tupla ``(X_hybrid, X_ecfp4_full)``.
+            Tuple ``(X_hybrid, X_ecfp4_full)``.
         """
         n_mols = len(mols)
         if n_mols == 0:
@@ -87,8 +87,8 @@ class HybridFeaturizer:
                 if not np.isfinite(value):
                     desc_name = self.rdkit_desc_names[col_idx]
                     raise ValueError(
-                        f"Valor não finito ({value}) gerado no descritor '{desc_name}' "
-                        f"para a molécula de índice {idx}."
+                        f"Non-finite value ({value}) produced for descriptor "
+                        f"'{desc_name}' at molecule index {idx}."
                     )
                 x_rdkit[idx, col_idx] = value
 

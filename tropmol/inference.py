@@ -1,4 +1,4 @@
-"""Motor de inferência do consenso (HGB + SVR esparso) e Predição Conformal."""
+"""Consensus inference engine (HGB + sparse RBF SVR) and Adaptive Conformal Prediction."""
 
 from __future__ import annotations
 
@@ -11,20 +11,20 @@ from tropmol.constants import SUPPORTED_CONFIDENCES
 
 
 def pic50_to_ic50_um(pic50: float) -> float:
-    """Converte ``pIC50`` (-log10 IC50 em molar) para ``IC50`` em micromolar (uM)."""
+    """Converts ``pIC50`` (-log10 IC50 in molar) to ``IC50`` in micromolar (uM)."""
     return float(10.0 ** (6.0 - float(pic50)))
 
 
 def pic50_to_ic50_nm(pic50: float) -> float:
-    """Converte ``pIC50`` (-log10 IC50 em molar) para ``IC50`` em nanomolar (nM)."""
+    """Converts ``pIC50`` (-log10 IC50 in molar) to ``IC50`` in nanomolar (nM)."""
     return float(10.0 ** (9.0 - float(pic50)))
 
 
 def predict_svr_sparse(svr_bundle: dict[str, Any], x_query: np.ndarray) -> np.ndarray:
-    """Executa inferência exata do SVR RBF a partir dos vetores de suporte esparsos.
+    """Runs exact RBF SVR inference from serialized sparse support vectors.
 
-    Aplica o ``StandardScaler`` (com recorte nos limites salvos) exclusivamente ao
-    bloco contínuo RDKit 2D, preservando os bits de fingerprints na escala 0/1.
+    Applies ``StandardScaler`` (clipped to saved bounds) strictly to the continuous
+    RDKit 2D descriptor block, keeping binary fingerprint bits on the 0/1 scale.
     """
     n_rdkit = int(svr_bundle["n_rdkit"])
     clip_low, clip_high = svr_bundle["clip_bounds"]
@@ -60,7 +60,7 @@ def predict_consensus(
     models_bundle: dict[str, Any],
     x_query: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Calcula predições do consenso ponderado, do HGB e do SVR isolados."""
+    """Computes weighted consensus predictions alongside standalone HGB and SVR outputs."""
     weights = models_bundle.get("consensus_weights", {"hgb": 0.5, "svr": 0.5})
     w_hgb = float(weights["hgb"])
     w_svr = float(weights["svr"])
@@ -79,15 +79,15 @@ def compute_conformal_half_widths(
     profile: str | None = None,
     confidence: str = "90%",
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Calcula ``sigma`` adaptativo e semi-largura conformal para o nível desejado.
+    """Computes adaptive ``sigma`` and conformal half-width for the requested confidence level.
 
-    Fórmula calibrada na Etapa 5:
+    Stage 5 calibrated formula:
         ``sigma = |HGB - SVR| + c_tanimoto * (1 - MaxTanimoto) + c_floor``
     """
     if confidence not in SUPPORTED_CONFIDENCES:
         raise ValueError(
-            f"Nível de confiança inválido: '{confidence}'. "
-            f"Opções suportadas: {SUPPORTED_CONFIDENCES}."
+            f"Invalid confidence level: '{confidence}'. "
+            f"Supported options: {SUPPORTED_CONFIDENCES}."
         )
 
     selected_profile = profile or str(conformal_bundle["default_profile"])
@@ -95,8 +95,8 @@ def compute_conformal_half_widths(
     if selected_profile not in profiles:
         available = tuple(profiles.keys())
         raise ValueError(
-            f"Perfil conformal '{selected_profile}' indisponível neste artefato. "
-            f"Perfis disponíveis: {available}."
+            f"Conformal profile '{selected_profile}' is not available in this artifact. "
+            f"Available profiles: {available}."
         )
 
     c_tanimoto = float(conformal_bundle["sigma_c_tanimoto"])

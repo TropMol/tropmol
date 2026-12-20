@@ -1,4 +1,4 @@
-"""Constantes globais e metadados de configuração do pacote TropMol v2.0."""
+"""Global constants and configuration metadata for the TropMol v2.0 package."""
 
 from __future__ import annotations
 
@@ -7,10 +7,10 @@ from typing import Final
 
 import numpy as np
 
-PACKAGE_VERSION: Final[str] = "2.0.0"
+PACKAGE_VERSION: Final[str] = "2.0.1"
 EXPECTED_SCHEMA_VERSION: Final[str] = "2.0.0"
 
-# Variáveis de ambiente e diretórios padrão de busca de artefatos .joblib
+# Environment variable and default search directories for .joblib artifacts
 ENV_MODELS_DIR: Final[str] = "TROPMOL_MODELS_DIR"
 DEFAULT_LOCAL_MODELS_DIR: Final[Path] = Path("tropmol_v2_production_models")
 DEFAULT_DRIVE_MODELS_DIR: Final[Path] = Path(
@@ -18,13 +18,13 @@ DEFAULT_DRIVE_MODELS_DIR: Final[Path] = Path(
 )
 DEFAULT_CACHE_MODELS_DIR: Final[Path] = Path.home() / ".cache" / "tropmol" / "v2.0"
 
-# Mapeamento de módulos oficiais para nomes de artefato
+# Official module-to-artifact filename mapping
 MODULE_ARTIFACTS: Final[dict[str, str]] = {
     "caipora": "caipora_v2.joblib",
     "boitata": "boitata_v2.joblib",
 }
 
-# Limiares calibrados do Domínio de Aplicabilidade (Max Tanimoto, ECFP4 2048 bits)
+# Calibrated Applicability Domain thresholds (Max Tanimoto, ECFP4 2048 bits)
 AD_THRESHOLD_OUT: Final[float] = 0.35
 AD_THRESHOLD_RELIABLE: Final[float] = 0.50
 
@@ -32,19 +32,19 @@ AD_STATUS_OUT: Final[str] = "OUT_OF_AD"
 AD_STATUS_MODERATE: Final[str] = "MODERATE_AD"
 AD_STATUS_RELIABLE: Final[str] = "RELIABLE_AD"
 
-# Configurações padrão de Predição Conformal Adaptativa
+# Default Adaptive Conformal Prediction settings
 DEFAULT_CONFIDENCE: Final[str] = "90%"
 SUPPORTED_CONFIDENCES: Final[tuple[str, ...]] = ("80%", "90%", "95%")
 DEFAULT_CONFORMAL_PROFILE: Final[str] = "oof_kfold"
 
-# Parâmetros de padronização química 2D (espelham a curadoria da Etapa 1)
+# 2D chemical standardization parameters (matching Stage 1 curation)
 MAX_TAUTOMERS: Final[int] = 256
 MAX_TAUTOMER_TRANSFORMS: Final[int] = 256
 ORGANIC_CLASSICAL_ELEMENTS: Final[frozenset[str]] = frozenset(
     {"H", "B", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I"}
 )
 
-# Descritores RDKit excluídos na v2.0 (cargas de Gasteiger, BCUT2D e Ipc bruto)
+# RDKit descriptors excluded in v2.0 (Gasteiger partial charges, BCUT2D, and raw Ipc)
 EXCLUDED_RDKIT_DESCRIPTORS: Final[frozenset[str]] = frozenset(
     {
         "MaxPartialCharge",
@@ -63,7 +63,7 @@ EXCLUDED_RDKIT_DESCRIPTORS: Final[frozenset[str]] = frozenset(
     }
 )
 
-# Tabela de contagem de bits (popcount) para Tanimoto rápido via np.packbits
+# Bit-count lookup table (popcount) for fast bit-exact Tanimoto via np.packbits
 POPCNT_LUT: Final[np.ndarray] = np.array(
     [bin(i).count("1") for i in range(256)],
     dtype=np.uint16,

@@ -1,4 +1,4 @@
-"""Interface de linha de comando (CLI) do pacote TropMol v2.0."""
+"""Command-line interface (CLI) for the TropMol v2.0 package."""
 
 from __future__ import annotations
 
@@ -19,10 +19,13 @@ from tropmol.registry import get_artifact_spec, list_registered_modules
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Constrói o analisador de argumentos da CLI ``tropmol``."""
+    """Builds the argument parser for the ``tropmol`` CLI."""
     parser = argparse.ArgumentParser(
         prog="tropmol",
-        description="TropMol v2.0 — Predição QSAR com consenso (HGB+SVR), AD e Conformal.",
+        description=(
+            "TropMol v2.0 — Consensus QSAR prediction (HGB+SVR), "
+            "Applicability Domain (AD), and Conformal Uncertainty."
+        ),
     )
     parser.add_argument(
         "--version",
@@ -32,130 +35,130 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    # Subcomando: predict
+    # Subcommand: predict
     p_pred = subparsers.add_parser(
         "predict",
-        help="Executa predição para um SMILES único ou arquivo CSV.",
+        help="Run predictions for a single SMILES string or a CSV file.",
     )
     p_pred.add_argument(
         "--module",
         "-m",
         required=True,
-        help="Nome do módulo QSAR registrado (ex.: caipora, boitata).",
+        help="Registered QSAR module name (e.g., caipora, boitata).",
     )
     p_pred.add_argument(
         "--model-path",
         default=None,
-        help="Caminho explícito para o arquivo .joblib (opcional).",
+        help="Explicit path to a local .joblib artifact (optional).",
     )
     p_pred.add_argument(
         "--smiles",
         "-s",
         default=None,
-        help="SMILES único para predição direta.",
+        help="Single SMILES string for direct prediction.",
     )
     p_pred.add_argument(
         "--input",
         "-i",
         dest="input_csv",
         default=None,
-        help="Arquivo CSV de entrada contendo coluna de SMILES.",
+        help="Input CSV file containing a SMILES column.",
     )
     p_pred.add_argument(
         "--smiles-col",
         default="smiles",
-        help="Nome da coluna SMILES no CSV de entrada (padrão: smiles).",
+        help="Name of the SMILES column in the input CSV (default: smiles).",
     )
     p_pred.add_argument(
         "--output",
         "-o",
         dest="output_csv",
         default=None,
-        help="Caminho do CSV de saída para predições em lote.",
+        help="Output CSV path for batch predictions.",
     )
     p_pred.add_argument(
         "--confidence",
         choices=SUPPORTED_CONFIDENCES,
         default=DEFAULT_CONFIDENCE,
-        help=f"Nível de cobertura conformal (padrão: {DEFAULT_CONFIDENCE}).",
+        help=f"Conformal coverage level (default: {DEFAULT_CONFIDENCE}).",
     )
     p_pred.add_argument(
         "--profile",
         default=DEFAULT_CONFORMAL_PROFILE,
-        help=f"Perfil de calibração conformal (padrão: {DEFAULT_CONFORMAL_PROFILE}).",
+        help=f"Conformal calibration profile (default: {DEFAULT_CONFORMAL_PROFILE}).",
     )
     p_pred.add_argument(
         "--no-download",
         action="store_true",
-        help="Desativa o download automático caso o artefato não exista localmente.",
+        help="Disable automatic download if the artifact is not found locally.",
     )
     p_pred.add_argument(
         "--json",
         dest="as_json",
         action="store_true",
-        help="Imprime resultado único em formato JSON.",
+        help="Print a single prediction result in JSON format.",
     )
 
-    # Subcomando: info
+    # Subcommand: info
     p_info = subparsers.add_parser(
         "info",
-        help="Exibe metadados do artefato .joblib carregado.",
+        help="Display metadata for the loaded .joblib artifact.",
     )
     p_info.add_argument(
         "--module",
         "-m",
         required=True,
-        help="Módulo QSAR a inspecionar.",
+        help="QSAR module to inspect.",
     )
     p_info.add_argument(
         "--model-path",
         default=None,
-        help="Caminho explícito para o arquivo .joblib (opcional).",
+        help="Explicit path to a local .joblib artifact (optional).",
     )
     p_info.add_argument(
         "--no-download",
         action="store_true",
-        help="Desativa o download automático caso o artefato não exista localmente.",
+        help="Disable automatic download if the artifact is not found locally.",
     )
 
-    # Subcomando: download
+    # Subcommand: download
     p_dl = subparsers.add_parser(
         "download",
-        help="Baixa artefatos .joblib oficiais (GitHub Releases -> Zenodo) para o cache local.",
+        help="Download official .joblib artifacts (GitHub Releases -> Zenodo) to the local cache.",
     )
     p_dl.add_argument(
         "--module",
         "-m",
         default="all",
-        help="Módulo a baixar (ex.: caipora, boitata ou all).",
+        help="Module to download (e.g., caipora, boitata, or all).",
     )
     p_dl.add_argument(
         "--force",
         action="store_true",
-        help="Força novo download mesmo se o arquivo já estiver em cache.",
+        help="Force re-download even if the file already exists in cache.",
     )
 
-    # Subcomando: list
+    # Subcommand: list
     subparsers.add_parser(
         "list",
-        help="Lista os módulos registrados e o status de disponibilidade local.",
+        help="List registered modules and their local cache availability.",
     )
 
-    # Subcomando: sha256
+    # Subcommand: sha256
     p_sha = subparsers.add_parser(
         "sha256",
-        help="Calcula o hash SHA-256 de um arquivo .joblib para publicação em release.",
+        help="Compute the SHA-256 checksum of a file for release verification.",
     )
     p_sha.add_argument(
         "file_path",
-        help="Caminho do arquivo a verificar.",
+        help="Path to the file to hash.",
     )
 
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Ponto de entrada principal da CLI ``tropmol``."""
+    """Main entry point for the ``tropmol`` CLI."""
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -207,7 +210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "predict":
         if not args.smiles and not args.input_csv:
-            parser.error("Informe --smiles ou --input para executar a predição.")
+            parser.error("Provide either --smiles or --input to run predictions.")
 
         model = load_module(
             args.module,
@@ -231,7 +234,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_csv=args.output_csv,
         )
         if args.output_csv:
-            print(f"Predições salvas em: {args.output_csv} ({len(df_out)} linhas)")
+            print(f"Predictions saved to: {args.output_csv} ({len(df_out)} rows)")
         else:
             print(df_out.to_string(index=False))
         return 0

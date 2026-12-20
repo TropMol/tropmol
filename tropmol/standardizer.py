@@ -1,4 +1,4 @@
-"""Padronização química 2D consistente com a curadoria da Etapa 1 do TropMol v2.0."""
+"""2D chemical standardization consistent with TropMol v2.0 Stage 1 curation."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ _TAUTOMER_ENUMERATOR.SetMaxTransforms(MAX_TAUTOMER_TRANSFORMS)
 
 @dataclass(frozen=True)
 class StandardizationResult:
-    """Resultado detalhado da padronização 2D de uma estrutura SMILES."""
+    """Detailed outcome of 2D standardization for an input SMILES string."""
 
     input_smiles: str
     canonical_smiles: str | None
@@ -36,7 +36,7 @@ class StandardizationResult:
 
 
 def detect_exotic_elements(mol: Chem.Mol) -> tuple[str, ...]:
-    """Identifica elementos químicos fora do conjunto orgânico clássico do RDKit."""
+    """Identifies chemical elements outside the classical organic RDKit subset."""
     exotic = sorted(
         {
             atom.GetSymbol()
@@ -53,19 +53,19 @@ def standardize_smiles(
     canonicalize_tautomer: bool = True,
     remove_stereo: bool = True,
 ) -> StandardizationResult:
-    """Aplica padronização 2D (dessalinização, neutralização, tautômero e 2D plano).
+    """Applies 2D standardization (desalting, neutralization, tautomerism, flat 2D).
 
-    Preserva integralmente elementos não clássicos (como As, Fe e Se) sem descarte
-    nem substituição silenciosa de descritores.
+    Preserves non-classical elements (such as As, Fe, and Se) without dropping
+    structures or silently substituting descriptors.
 
     Args:
-        smiles: Cadeia SMILES de entrada.
-        canonicalize_tautomer: Se True, aplica canonização de tautômeros do RDKit.
-        remove_stereo: Se True, remove estereoquímica para gerar SMILES 2D canônico.
+        smiles: Input SMILES string.
+        canonicalize_tautomer: If True, applies RDKit tautomer canonicalization.
+        remove_stereo: If True, strips stereochemistry to produce flat 2D canonical SMILES.
 
     Returns:
-        Instância de ``StandardizationResult`` contendo molécula RDKit, SMILES canônico,
-        elementos exóticos detectados e eventuais avisos ou erros.
+        A ``StandardizationResult`` containing the RDKit molecule, canonical SMILES,
+        detected exotic elements, and any warnings or errors.
     """
     if not isinstance(smiles, str) or not smiles.strip():
         return StandardizationResult(
@@ -75,7 +75,7 @@ def standardize_smiles(
             is_valid=False,
             exotic_elements=(),
             warnings=(),
-            error="SMILES vazio ou tipo inválido.",
+            error="Empty SMILES string or invalid type.",
         )
 
     raw_smiles = smiles.strip()
@@ -88,7 +88,7 @@ def standardize_smiles(
             is_valid=False,
             exotic_elements=(),
             warnings=(),
-            error=f"SMILES inválido para parsing no RDKit: '{raw_smiles}'.",
+            error=f"Invalid SMILES for RDKit parsing: '{raw_smiles}'.",
         )
 
     notes: list[str] = []
@@ -103,8 +103,8 @@ def standardize_smiles(
                 mol = _TAUTOMER_ENUMERATOR.Canonicalize(mol)
             except Exception:
                 notes.append(
-                    "Canonização de tautômero ignorada para esta estrutura; "
-                    "mantida a forma padronizada neutralizada."
+                    "Tautomer canonicalization was skipped for this structure; "
+                    "keeping the neutralized standardized form."
                 )
 
         if remove_stereo:
@@ -117,7 +117,7 @@ def standardize_smiles(
         )
         final_mol = Chem.MolFromSmiles(canonical_smiles)
         if final_mol is None:
-            raise ValueError("Falha ao reconstruir molécula após canonização.")
+            raise ValueError("Failed to reconstruct molecule after canonicalization.")
     except Exception as exc:
         return StandardizationResult(
             input_smiles=raw_smiles,
@@ -126,13 +126,13 @@ def standardize_smiles(
             is_valid=False,
             exotic_elements=(),
             warnings=tuple(notes),
-            error=f"Erro na padronização química: {exc}",
+            error=f"Chemical standardization error: {exc}",
         )
 
     exotic = detect_exotic_elements(final_mol)
     if exotic:
         notes.append(
-            f"Elementos não clássicos preservados na representação híbrida: {', '.join(exotic)}."
+            f"Non-classical elements preserved in the hybrid representation: {', '.join(exotic)}."
         )
 
     return StandardizationResult(

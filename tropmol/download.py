@@ -1,4 +1,4 @@
-"""Download automático e verificação SHA-256 dos artefatos ``.joblib``."""
+"""Automatic download and SHA-256 verification for ``.joblib`` artifacts."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ _USER_AGENT: Final[str] = f"tropmol/{PACKAGE_VERSION} (+https://github.com/TropM
 
 
 def compute_sha256(file_path: str | os.PathLike[str]) -> str:
-    """Calcula o digest hexadecimal SHA-256 de um arquivo em disco."""
+    """Computes the hexadecimal SHA-256 digest of a file on disk."""
     hasher = hashlib.sha256()
     with Path(file_path).open("rb") as handle:
         while True:
@@ -30,7 +30,7 @@ def compute_sha256(file_path: str | os.PathLike[str]) -> str:
 
 
 def verify_sha256(file_path: str | os.PathLike[str], expected_sha256: str) -> bool:
-    """Compara o SHA-256 calculado de ``file_path`` com o hash esperado."""
+    """Compares the computed SHA-256 digest of ``file_path`` against the expected hash."""
     actual = compute_sha256(file_path).lower()
     return actual == expected_sha256.strip().lower()
 
@@ -42,7 +42,7 @@ def _download_from_url(
     timeout: float,
     quiet: bool,
 ) -> None:
-    """Baixa uma URL para um arquivo temporário ``.part`` e o move atomicamente."""
+    """Downloads a URL to a temporary ``.part`` file and atomically moves it into place."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = dest_path.with_name(f"{dest_path.name}.part")
 
@@ -70,7 +70,7 @@ def _download_from_url(
                         mb_done = downloaded / (1024 ** 2)
                         mb_tot = total_bytes / (1024 ** 2)
                         print(
-                            f"\r  Baixando {dest_path.name}: "
+                            f"\r  Downloading {dest_path.name}: "
                             f"{mb_done:.1f}/{mb_tot:.1f} MB ({pct:5.1f}%)",
                             end="",
                             file=sys.stderr,
@@ -96,18 +96,18 @@ def download_artifact(
     timeout: float = 60.0,
     quiet: bool = False,
 ) -> Path:
-    """Baixa o artefato ``.joblib`` de um módulo com fallback GitHub Releases -> Zenodo.
+    """Downloads a module ``.joblib`` artifact with GitHub Releases -> Zenodo fallback.
 
     Args:
-        module_name: Nome do módulo registrado (ex.: ``"caipora"``, ``"boitata"``).
-        cache_dir: Diretório local de cache (padrão: ``~/.cache/tropmol/v2.0``).
-        force: Se True, força novo download mesmo que o arquivo já exista em cache.
-        verify_checksum: Se True e ``spec.sha256`` estiver definido, valida SHA-256.
-        timeout: Tempo máximo (segundos) por tentativa HTTP.
-        quiet: Se True, suprime mensagens de progresso no ``stderr``.
+        module_name: Registered module name (e.g., ``"caipora"``, ``"boitata"``).
+        cache_dir: Local cache directory (default: ``~/.cache/tropmol/v2.0``).
+        force: If True, forces a fresh download even if the file is already cached.
+        verify_checksum: If True and ``spec.sha256`` is set, validates the SHA-256 digest.
+        timeout: Maximum timeout (in seconds) per HTTP request.
+        quiet: If True, suppresses progress messages on ``stderr``.
 
     Returns:
-        ``Path`` absoluto do arquivo ``.joblib`` baixado e validado em cache.
+        Absolute ``Path`` to the downloaded and verified ``.joblib`` file in cache.
     """
     spec: ArtifactSpec = get_artifact_spec(module_name)
     target_dir = (
@@ -122,24 +122,24 @@ def download_artifact(
             return target_path
         if not quiet:
             print(
-                f"[TropMol] Checksum divergente no cache local '{target_path}'. "
-                "Refazendo download...",
+                f"[TropMol] Checksum mismatch in local cache '{target_path}'. "
+                "Re-downloading...",
                 file=sys.stderr,
             )
 
     mirrors = spec.mirror_urls()
     if not mirrors:
         raise RuntimeError(
-            f"Nenhuma URL pública configurada para o módulo '{spec.module}'. "
-            "Configure DEFAULT_GITHUB_REPO / DEFAULT_ZENODO_RECORD_ID em "
-            "tropmol/registry.py, informe model_path='...', ou defina TROPMOL_MODELS_DIR."
+            f"No public mirror URLs configured for module '{spec.module}'. "
+            "Configure DEFAULT_GITHUB_REPO / DEFAULT_ZENODO_RECORD_ID in "
+            "tropmol/registry.py, pass model_path='...', or set TROPMOL_MODELS_DIR."
         )
 
     errors: list[str] = []
     for source_name, url in mirrors:
         if not quiet:
             print(
-                f"[TropMol] Obtendo '{spec.filename}' via {source_name}...",
+                f"[TropMol] Fetching '{spec.filename}' from {source_name}...",
                 file=sys.stderr,
             )
         try:
@@ -150,23 +150,23 @@ def download_artifact(
                     actual = compute_sha256(target_path)
                     target_path.unlink(missing_ok=True)
                     raise ValueError(
-                        f"Falha na verificação SHA-256: esperado {spec.sha256}, "
-                        f"obtido {actual}."
+                        f"SHA-256 verification failed: expected {spec.sha256}, "
+                        f"got {actual}."
                     )
 
             if not quiet:
-                print(f"[TropMol] Artefato salvo em: {target_path}", file=sys.stderr)
+                print(f"[TropMol] Artifact saved to: {target_path}", file=sys.stderr)
             return target_path
 
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             errors.append(f"{source_name} ({url}): {exc}")
             if not quiet:
                 print(
-                    f"[TropMol] Falha em {source_name}: {exc}. Tentando próximo espelho...",
+                    f"[TropMol] Failed on {source_name}: {exc}. Trying next mirror...",
                     file=sys.stderr,
                 )
 
     joined_errors = "\n  - ".join(errors)
     raise RuntimeError(
-        f"Não foi possível baixar '{spec.filename}' de nenhum espelho:\n  - {joined_errors}"
+        f"Failed to download '{spec.filename}' from all mirrors:\n  - {joined_errors}"
     )

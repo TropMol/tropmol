@@ -1,4 +1,4 @@
-"""Classes públicas de alto nível do pacote TropMol v2.0 (Caipora e Boitatá)."""
+"""High-level public classes for the TropMol v2.0 package (Caipora and Boitatá)."""
 
 from __future__ import annotations
 
@@ -30,13 +30,13 @@ from tropmol.inference import (
     pic50_to_ic50_um,
     predict_consensus,
 )
-from tropmol.registry import get_artifact_spec
+from tropmol.registry import ARTIFACT_REGISTRY, get_artifact_spec
 from tropmol.standardizer import StandardizationResult, standardize_smiles
 
 
 @dataclass(frozen=True)
 class PredictionResult:
-    """Resultado completo de inferência para uma molécula no TropMol v2.0."""
+    """Complete inference result for a single molecule in TropMol v2.0."""
 
     module: str
     input_smiles: str
@@ -63,7 +63,7 @@ class PredictionResult:
     error: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        """Converte o resultado em dicionário pronto para serialização tabular/JSON."""
+        """Converts the result to a flat dictionary ready for tabular or JSON serialization."""
         data = asdict(self)
         data["exotic_elements"] = ", ".join(self.exotic_elements)
         data["warnings"] = " | ".join(self.warnings)
@@ -77,12 +77,12 @@ def resolve_artifact_path(
     auto_download: bool = True,
     force_download: bool = False,
 ) -> Path:
-    """Localiza o artefato ``.joblib`` localmente ou baixa automaticamente dos espelhos."""
+    """Locates a ``.joblib`` artifact locally or downloads it automatically from mirrors."""
     if model_path is not None:
         explicit = Path(model_path).expanduser()
         if not explicit.is_file():
             raise FileNotFoundError(
-                f"Artefato especificado não encontrado: '{explicit}'."
+                f"Specified artifact file not found: '{explicit}'."
             )
         return explicit
 
@@ -117,14 +117,14 @@ def resolve_artifact_path(
 
     searched = "\n  - ".join(str(d / filename) for d in search_dirs)
     raise FileNotFoundError(
-        f"Artefato '{filename}' não encontrado nos diretórios padrão:\n  - {searched}\n"
-        f"Informe o caminho via model_path='...', defina a variável de ambiente "
-        f"{ENV_MODELS_DIR}, ou configure os espelhos públicos em tropmol/registry.py."
+        f"Artifact '{filename}' not found in default directories:\n  - {searched}\n"
+        f"Provide the path via model_path='...', set the {ENV_MODELS_DIR} "
+        f"environment variable, or configure public mirrors in tropmol/registry.py."
     )
 
 
 class BaseQSARModel:
-    """Classe base extensível para qualquer módulo QSAR do ecossistema TropMol v2.0."""
+    """Extensible base class for any QSAR module in the TropMol v2.0 ecosystem."""
 
     MODULE_NAME: str = ""
 
@@ -141,7 +141,7 @@ class BaseQSARModel:
         resolved_module = (module_name or self.MODULE_NAME).strip().lower()
         if not resolved_module:
             raise ValueError(
-                "Defina MODULE_NAME na subclasse ou informe module_name explicitamente."
+                "Define MODULE_NAME on the subclass or pass module_name explicitly."
             )
 
         self._expected_module = resolved_module
@@ -155,7 +155,11 @@ class BaseQSARModel:
         self._validate_artifact()
 
         self.module: str = str(self._artifact["module"])
-        self.label: str = str(self._artifact["label"])
+        spec = ARTIFACT_REGISTRY.get(self.module.strip().lower())
+        if spec is not None and spec.display_label:
+            self.label: str = spec.display_label
+        else:
+            self.label = str(self._artifact["label"])
         self.target_name: str = str(self._artifact["target_name"])
         self.conformal_profile: str = conformal_profile
         self.confidence: str = confidence
@@ -167,7 +171,7 @@ class BaseQSARModel:
         )
 
     def _validate_artifact(self) -> None:
-        """Verifica integridade mínima do esquema do artefato carregado."""
+        """Verifies minimal schema integrity of the loaded artifact."""
         required_keys = {
             "schema_version",
             "module",
@@ -181,26 +185,26 @@ class BaseQSARModel:
         missing = required_keys - set(self._artifact.keys())
         if missing:
             raise ValueError(
-                f"Artefato '{self.artifact_path}' incompatível; "
-                f"chaves ausentes: {sorted(missing)}."
+                f"Incompatible artifact '{self.artifact_path}'; "
+                f"missing keys: {sorted(missing)}."
             )
 
         schema_ver = str(self._artifact["schema_version"])
         if schema_ver != EXPECTED_SCHEMA_VERSION:
             raise ValueError(
-                f"Versão de esquema incompatível ({schema_ver}); "
-                f"esperado {EXPECTED_SCHEMA_VERSION}."
+                f"Incompatible schema version ({schema_ver}); "
+                f"expected {EXPECTED_SCHEMA_VERSION}."
             )
 
         artifact_mod = str(self._artifact["module"]).strip().lower()
         if self._expected_module and artifact_mod != self._expected_module:
             raise ValueError(
-                f"Artefato pertence ao módulo '{artifact_mod}', "
-                f"mas foi carregado para '{self._expected_module}'."
+                f"Artifact belongs to module '{artifact_mod}', "
+                f"but was loaded for '{self._expected_module}'."
             )
 
     def info(self) -> dict[str, Any]:
-        """Retorna metadados de treinamento, calibração conformal e validação da Etapa 5."""
+        """Returns training, conformal calibration, and Stage 5 validation metadata."""
         return {
             "module": self.module,
             "label": self.label,
@@ -222,7 +226,7 @@ class BaseQSARModel:
         confidence: str | None = None,
         conformal_profile: str | None = None,
     ) -> PredictionResult:
-        """Prediz ``pIC50``, ``IC50``, incerteza conformal e AD para um único SMILES."""
+        """Predicts ``pIC50``, ``IC50``, conformal uncertainty, and AD for a single SMILES."""
         results = self._predict_many(
             [smiles],
             confidence=confidence or self.confidence,
@@ -237,7 +241,7 @@ class BaseQSARModel:
         confidence: str | None = None,
         conformal_profile: str | None = None,
     ) -> pd.DataFrame:
-        """Executa predições em lote e retorna um ``pandas.DataFrame`` consolidado."""
+        """Runs batch predictions and returns a consolidated ``pandas.DataFrame``."""
         conf_lvl = confidence or self.confidence
         prof = conformal_profile or self.conformal_profile
         results = self._predict_many(
@@ -256,12 +260,12 @@ class BaseQSARModel:
         confidence: str | None = None,
         conformal_profile: str | None = None,
     ) -> pd.DataFrame:
-        """Lê SMILES de um CSV, realiza predição em lote e opcionalmente exporta o resultado."""
+        """Reads SMILES from a CSV file, runs batch inference, and optionally writes output."""
         df_in = pd.read_csv(input_csv)
         if smiles_col not in df_in.columns:
             raise KeyError(
-                f"Coluna '{smiles_col}' não encontrada em '{input_csv}'. "
-                f"Colunas disponíveis: {df_in.columns.tolist()}."
+                f"Column '{smiles_col}' not found in '{input_csv}'. "
+                f"Available columns: {df_in.columns.tolist()}."
             )
 
         df_pred = self.predict_batch(
@@ -277,10 +281,10 @@ class BaseQSARModel:
         return df_out
 
     def explain(self, smiles: str, *, top_k: int = 8) -> ShapExplanation:
-        """Gera explicação SHAP local (via componente HGB) para uma molécula."""
+        """Computes local SHAP explanation (via the HGB component) for a single molecule."""
         std = standardize_smiles(smiles)
         if not std.is_valid or std.mol is None:
-            raise ValueError(std.error or f"SMILES inválido: '{smiles}'.")
+            raise ValueError(std.error or f"Invalid SMILES: '{smiles}'.")
 
         x_hybrid, _ = self._featurizer.transform_mols([std.mol])
         return explain_single_hgb(
@@ -292,43 +296,43 @@ class BaseQSARModel:
         )
 
     def format_report(self, result: PredictionResult) -> str:
-        """Formata um relatório textual legível para console ou notebook."""
+        """Formats a human-readable prediction report for terminal or notebook output."""
         if not result.is_valid or result.pIC50 is None:
             return (
-                f"[{self.label}] Erro na predição\n"
-                f"  SMILES informado : {result.input_smiles}\n"
-                f"  Motivo           : {result.error}"
+                f"[{self.label}] Prediction error\n"
+                f"  Input SMILES : {result.input_smiles}\n"
+                f"  Reason       : {result.error}"
             )
 
         lines = [
-            f"=== {self.label} ({self.target_name}) ===",
-            f"  SMILES canônico (2D) : {result.canonical_smiles}",
+            f"=== {self.label} — {self.target_name} ===",
+            f"  Canonical SMILES (2D) : {result.canonical_smiles}",
             (
-                f"  pIC50 predito        : {result.pIC50:.2f} "
-                f"(± {result.conformal_half_width:.2f}, IC {result.confidence_level}: "
+                f"  Predicted pIC50       : {result.pIC50:.2f} "
+                f"(± {result.conformal_half_width:.2f}, {result.confidence_level} CI: "
                 f"[{result.interval_low:.2f}, {result.interval_high:.2f}])"
             ),
             (
-                f"  IC50 estimado        : {result.ic50_uM:.4f} uM "
+                f"  Estimated IC50        : {result.ic50_uM:.4f} uM "
                 f"({result.ic50_nM:.2f} nM)"
             ),
             (
-                f"  Consenso (HGB / SVR) : {result.pIC50_hgb:.2f} / {result.pIC50_svr:.2f} "
+                f"  Consensus (HGB / SVR) : {result.pIC50_hgb:.2f} / {result.pIC50_svr:.2f} "
                 f"(|delta| = {result.disagreement_hgb_svr:.3f})"
             ),
             (
-                f"  Domínio (AD)         : {result.ad_status} "
+                f"  Domain (AD)           : {result.ad_status} "
                 f"(Max Tanimoto = {result.max_tanimoto:.3f})"
             ),
             (
-                f"  Análogo mais próximo : pIC50 exp. = {result.nearest_pIC50:.2f} | "
+                f"  Nearest analog        : exp. pIC50 = {result.nearest_pIC50:.2f} | "
                 f"{result.nearest_smiles}"
             ),
         ]
 
         if result.exotic_elements:
             lines.append(
-                f"  Elementos exóticos   : {', '.join(result.exotic_elements)}"
+                f"  Exotic elements       : {', '.join(result.exotic_elements)}"
             )
 
         for warning_msg in result.warnings:
@@ -343,7 +347,7 @@ class BaseQSARModel:
         confidence: str,
         conformal_profile: str,
     ) -> list[PredictionResult]:
-        """Pipeline vetorizado interno: padronização -> features -> consenso -> AD -> conformal."""
+        """Internal vectorized pipeline: standardization -> features -> consensus -> AD -> conformal."""
         std_results: list[StandardizationResult] = [
             standardize_smiles(smi) for smi in smiles_list
         ]
@@ -439,13 +443,13 @@ class BaseQSARModel:
 
 
 class Caipora(BaseQSARModel):
-    """Módulo TropMol-Caipora v2.0 para predição de inibidores de cruzaína (*T. cruzi*)."""
+    """TropMol-Caipora v2.0 module for predicting *T. cruzi* cruzain inhibitors."""
 
     MODULE_NAME: str = "caipora"
 
 
 class Boitata(BaseQSARModel):
-    """Módulo TropMol-Boitatá v2.0 para predição de inibidores de AChE."""
+    """TropMol-Boitatá v2.0 module for predicting AChE inhibitors."""
 
     MODULE_NAME: str = "boitata"
 
@@ -459,7 +463,7 @@ def load_module(
     auto_download: bool = True,
     force_download: bool = False,
 ) -> BaseQSARModel:
-    """Carrega dinamicamente qualquer módulo registrado (oficial ou recém-registrado)."""
+    """Dynamically loads any registered module (official or custom-registered)."""
     key = module_name.strip().lower()
     if key == "caipora":
         return Caipora(

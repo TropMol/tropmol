@@ -1,4 +1,4 @@
-"""TropMol v2.0 — Pacote QSAR de consenso para Cruzaína (Caipora) e AChE (Boitatá)."""
+"""TropMol v2.0 — Consensus QSAR package for Cruzain (Caipora) and AChE (Boitatá)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Avaliação do Domínio de Aplicabilidade (AD) via Tanimoto (ECFP4 2048 bits)."""
+"""Applicability Domain (AD) assessment via bit-exact Tanimoto similarity (ECFP4 2048 bits)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from tropmol.constants import (
 
 @dataclass(frozen=True)
 class ADAssessment:
-    """Resultado do Domínio de Aplicabilidade para uma molécula consultada."""
+    """Applicability Domain assessment result for a queried molecule."""
 
     max_tanimoto: float
     status: str
@@ -30,7 +30,7 @@ class ADAssessment:
 
 
 class ApplicabilityDomain:
-    """Calcula similaridade máxima de Tanimoto (bit-exata) e faixa de confiança do AD."""
+    """Computes bit-exact maximum Tanimoto similarity and AD confidence tier."""
 
     def __init__(self, ad_bundle: dict[str, Any], module_label: str) -> None:
         self.module_label = module_label
@@ -57,16 +57,16 @@ class ApplicabilityDomain:
         )
 
     def classify(self, similarity: float) -> tuple[str, bool, str | None]:
-        """Classifica a similaridade nas três faixas calibradas na Etapa 5."""
+        """Classifies similarity into the three Stage 5 calibrated AD tiers."""
         if similarity < self.threshold_out:
             return (
                 AD_STATUS_OUT,
                 False,
                 (
-                    f"ATENÇÃO ({self.module_label}): molécula FORA do Domínio de "
-                    f"Aplicabilidade (Max Tanimoto = {similarity:.3f} < "
-                    f"{self.threshold_out:.2f}). Extrapolação de alto risco; "
-                    f"interprete a predição com extrema cautela."
+                    f"WARNING ({self.module_label}): molecule is OUTSIDE the "
+                    f"Applicability Domain (Max Tanimoto = {similarity:.3f} < "
+                    f"{self.threshold_out:.2f}). High-risk extrapolation; "
+                    f"interpret this prediction with extreme caution."
                 ),
             )
 
@@ -75,17 +75,17 @@ class ApplicabilityDomain:
                 AD_STATUS_MODERATE,
                 True,
                 (
-                    f"AVISO ({self.module_label}): Domínio de Aplicabilidade MODERADO "
-                    f"(Max Tanimoto = {similarity:.3f}, faixa {self.threshold_out:.2f}-"
-                    f"{self.threshold_reliable:.2f}). Menor densidade de análogos "
-                    f"estruturais na base de treino."
+                    f"NOTICE ({self.module_label}): MODERATE Applicability Domain "
+                    f"(Max Tanimoto = {similarity:.3f}, range {self.threshold_out:.2f}-"
+                    f"{self.threshold_reliable:.2f}). Lower density of structural "
+                    f"analogs in the training set."
                 ),
             )
 
         return AD_STATUS_RELIABLE, True, None
 
     def evaluate_batch(self, x_ecfp4_full: np.ndarray) -> list[ADAssessment]:
-        """Avalia um lote de vetores ECFP4 (uint8, 2048 bits) contra toda a base."""
+        """Evaluates a batch of ECFP4 vectors (uint8, 2048 bits) against the reference set."""
         if len(x_ecfp4_full) == 0:
             return []
 

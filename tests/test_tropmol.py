@@ -1,4 +1,4 @@
-"""Testes unitários e de integração para o pacote TropMol v2.0."""
+"""Unit and integration tests for the TropMol v2.0 package."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ from tropmol.constants import (
 
 
 class _FakeHTTPResponse:
-    """Resposta HTTP simulada para testar download e fallback sem acesso à rede."""
+    """Mock HTTP response for testing downloads and mirror fallback offline."""
 
     def __init__(self, payload: bytes) -> None:
         self._stream = BytesIO(payload)
@@ -65,7 +65,7 @@ class _FakeHTTPResponse:
 
 
 def _build_synthetic_artifact(module_name: str, out_path: Path) -> list[str]:
-    """Cria um artefato .joblib sintético fiel ao esquema de train_production_v2.py."""
+    """Creates a synthetic .joblib artifact matching the train_production_v2.py schema."""
     smiles_pool = [
         "Cc1ccccc1",
         "CCc1ccccc1",
@@ -173,6 +173,7 @@ def _build_synthetic_artifact(module_name: str, out_path: Path) -> list[str]:
         "n_support_vectors": int(len(sv_idx)),
     }
 
+    # Intentionally include the legacy v2.0.0 artifact label to verify English normalization
     label_map = {
         "caipora": ("TropMol-Caipora (Cruzaína)", "Cruzain (Trypanosoma cruzi)"),
         "boitata": ("TropMol-Boitatá (AChE)", "Acetylcholinesterase (AChE)"),
@@ -241,7 +242,7 @@ def _build_synthetic_artifact(module_name: str, out_path: Path) -> list[str]:
 
 
 class TestTropMolPackage(unittest.TestCase):
-    """Testa padronização, inferência, AD, conformal, download, extensibilidade e CLI."""
+    """Tests standardization, inference, AD, conformal, downloads, extensibility, and CLI."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -259,7 +260,7 @@ class TestTropMolPackage(unittest.TestCase):
         cls._tmpdir.cleanup()
 
     def test_version_and_standardization(self) -> None:
-        self.assertEqual(__version__, "2.0.0")
+        self.assertEqual(__version__, "2.0.1")
 
         res_salt = standardize_smiles("CN1CCC[C@H]1c2cccnc2.Cl")
         res_clean = standardize_smiles("CN1CCCC1c2cccnc2")
@@ -274,8 +275,9 @@ class TestTropMolPackage(unittest.TestCase):
         self.assertFalse(res_bad.is_valid)
         self.assertIsNotNone(res_bad.error)
 
-    def test_caipora_predict_and_ad_warning_label(self) -> None:
+    def test_caipora_predict_report_and_ad_warning_label(self) -> None:
         model = Caipora(model_path=self.caipora_path)
+        self.assertEqual(model.label, "TropMol-Caipora")
 
         res_in = model.predict(self.ref_smiles[0])
         self.assertIsInstance(res_in, PredictionResult)
@@ -285,12 +287,18 @@ class TestTropMolPackage(unittest.TestCase):
         self.assertTrue(res_in.inside_ad)
         self.assertGreaterEqual(res_in.max_tanimoto or 0.0, 0.999)
 
+        report = model.format_report(res_in)
+        self.assertIn("Predicted pIC50", report)
+        self.assertIn("Nearest analog", report)
+        self.assertNotIn("Cruzaína", report)
+
         res_out = model.predict("CCCCCCCCCCCCCCCCCCCC(=O)O")
         self.assertTrue(res_out.is_valid)
         self.assertEqual(res_out.ad_status, AD_STATUS_OUT)
         self.assertFalse(res_out.inside_ad)
         warning_text = " ".join(res_out.warnings)
         self.assertIn("Caipora", warning_text)
+        self.assertIn("OUTSIDE", warning_text)
         self.assertNotIn("Boitatá", warning_text)
 
     def test_conformal_profiles_and_exotic_elements(self) -> None:
@@ -341,7 +349,7 @@ class TestTropMolPackage(unittest.TestCase):
 
         def _fake_urlopen(req, timeout=60.0):
             if "github.com" in req.full_url:
-                raise urllib.error.URLError("GitHub simulado indisponível")
+                raise urllib.error.URLError("Simulated GitHub outage")
             return _FakeHTTPResponse(payload)
 
         cache_sub = self.tmp_path / "dl_cache"
@@ -355,7 +363,7 @@ class TestTropMolPackage(unittest.TestCase):
             self.assertTrue(saved.is_file())
             self.assertTrue(verify_sha256(saved, expected_hash))
 
-            # Testa rejeição em caso de hash corrompido
+            # Verify rejection on corrupted checksum
             bad_spec = ArtifactSpec(
                 module="caipora_bad_sha",
                 filename="bad.joblib",
@@ -377,7 +385,7 @@ class TestTropMolPackage(unittest.TestCase):
             module="fogo_fatuo",
             filename="fogo_fatuo_v2.joblib",
             version="2.1.0",
-            description="Módulo fenotípico de teste para extensibilidade.",
+            description="Synthetic phenotypic module for extensibility testing.",
         )
         register_artifact(spec, overwrite=True)
         try:
@@ -419,7 +427,6 @@ class TestTropMolPackage(unittest.TestCase):
             self.assertEqual(cli_main(["sha256", str(self.caipora_path)]), 0)
         self.assertIn(compute_sha256(self.caipora_path), buf_sha.getvalue())
 
-
     def test_official_registry_defaults(self) -> None:
         for mod_name in ("caipora", "boitata"):
             spec = ARTIFACT_REGISTRY[mod_name]
@@ -429,6 +436,7 @@ class TestTropMolPackage(unittest.TestCase):
             self.assertTrue((spec.github_url or "").startswith(expected_prefix))
             mirrors = dict(spec.mirror_urls())
             self.assertIn("GitHub Releases", mirrors)
+
 
 if __name__ == "__main__":
     unittest.main()

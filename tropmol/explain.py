@@ -1,4 +1,4 @@
-"""Explicabilidade local opcional via SHAP (TreeExplainer sobre o modelo HGB)."""
+"""Optional local explainability via SHAP (TreeExplainer on the HGB model)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import numpy as np
 
 @dataclass(frozen=True)
 class ShapExplanation:
-    """Explicação SHAP local para uma única molécula."""
+    """Local SHAP explanation for a single molecule."""
 
     base_value: float
     hgb_prediction: float
@@ -27,27 +27,27 @@ def explain_single_hgb(
     *,
     top_k: int = 8,
 ) -> ShapExplanation:
-    """Computa valores SHAP locais para uma molécula usando ``shap.TreeExplainer``.
+    """Computes local SHAP values for a single molecule using ``shap.TreeExplainer``.
 
     Args:
-        hgb_model: Estimador ``HistGradientBoostingRegressor`` treinado.
-        x_row: Vetor de features 1D ou 2D (1, n_features).
-        feature_names: Nomes ordenados das features do modelo.
-        block_slices: Dicionário com fatias ``(início, fim)`` por bloco de descritores.
-        top_k: Quantidade de contribuições positivas e negativas mais fortes a retornar.
+        hgb_model: Trained ``HistGradientBoostingRegressor`` estimator.
+        x_row: 1D or 2D (1, n_features) feature vector.
+        feature_names: Ordered feature names matching the model input.
+        block_slices: Mapping of descriptor block names to ``(start, end)`` index slices.
+        top_k: Number of strongest positive and negative contributions to return.
 
     Returns:
-        Instância de ``ShapExplanation``.
+        A ``ShapExplanation`` instance.
 
     Raises:
-        ImportError: Caso o pacote opcional ``shap`` não esteja instalado.
+        ImportError: If the optional ``shap`` package is not installed.
     """
     try:
         import shap
     except ImportError as exc:
         raise ImportError(
-            "O pacote opcional 'shap' é necessário para explicações locais. "
-            "Instale com: pip install shap (ou pip install 'tropmol[shap]')."
+            "The optional package 'shap' is required for local explanations. "
+            'Install it with: pip install shap (or pip install "tropmol[shap]").'
         ) from exc
 
     x_2d = np.atleast_2d(np.asarray(x_row, dtype=np.float32))
