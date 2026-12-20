@@ -2,7 +2,6 @@
 
 # TropMol v2.0
 
-**Unified Consensus QSAR Library with Calibrated Applicability Domain, Adaptive Conformal Uncertainty, and SHAP Interpretability**
 
 [![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb)
 [![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb)
