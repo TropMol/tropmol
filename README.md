@@ -14,7 +14,7 @@
 
 ## Available Modules & Benchmark Summary
 
-| Module | Target | Curated $N$ | Artifact Size | Blind Test $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | Scaffold Split $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | 100% OOF $Q^2$ (KFold / Scaffold) | Interactive Notebook |
+| Module | Target | Curated $N$ | Size | Blind Test $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | Scaffold Split $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | 100% OOF $Q^2$ (KFold / Scaffold) | Interactive Notebook |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`Caipora`** | *T. cruzi* Cruzain ($\text{pIC}_{50}$) | 5,248 | 3.56 MB | 0.767 / **0.790** | 0.750 / **0.786** | **0.769** / **0.683** | [![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb) |
 | **`Boitata`** | Acetylcholinesterase — AChE ($\text{pIC}_{50}$) | 12,636 | 5.61 MB | 0.767 / **0.778** | 0.577 / **0.627** | **0.764** / **0.614** | [![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb) |
