@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+title: "TropMol: Consensus QSAR Models for Neglected Tropical Diseases and Medicinal Chemistry Targets"
+message: "If you use TropMol in your research, please cite this software and the corresponding module publication(s) listed in references."
+type: software
+version: "2.0.0"
+date-released: "2026-12-19"
+license: MIT
+url: "https://tropmol.paginas.ufsc.br"
+repository-code: "https://github.com/TropMol/tropmol"
+# Uncomment and fill after reserving/publishing the Zenodo record:
+# doi: "10.5281/zenodo.<ZENODO_CONCEPT_ID>"
+
+authors:
+  - family-names: "Döring"
+    given-names: "Thiago Henrique"
+    email: "tropmol.ufsc@gmail.com"
+    affiliation: "Universidade Federal de Santa Catarina (UFSC)"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+
+keywords:
+  - QSAR
+  - cheminformatics
+  - machine learning
+  - drug discovery
+  - cruzain
+  - acetylcholinesterase
+  - conformal prediction
+  - RDKit
+
+references:
+  - type: article
+    title: "TropMol: a cloud-based web tool for virtual screening and early-stage prediction of acetylcholinesterase inhibitors using machine learning"
+    authors:
+      - family-names: "Döring"
+        given-names: "Thiago Henrique"
+    journal: "Organic & Biomolecular Chemistry"
+    year: 2026
+    volume: 24
+    issue: 9
+    start: 1868
+    end: 1876
+    # doi: "<10.1039/DOI_OBC>"
+
+  - type: article
+    title: "TropMol-Caipora: A Cloud-Based Web Tool to Predict Cruzain Inhibitors by Machine Learning"
+    authors:
+      - family-names: "Döring"
+        given-names: "Thiago Henrique"
+    journal: "ACS Omega"
+    year: 2026
+    doi: "10.1021/acsomega.5c08795"
