@@ -38,8 +38,6 @@ pip install "tropmol[shap] @ git+https://github.com/TropMol/tropmol.git"
 ```python
 from tropmol import Boitata, Caipora
 
-from tropmol import Boitata, Caipora
-
 caipora = Caipora()
 pred_c = caipora.predict("CC(=O)C(C)N1CCC(N(c2ccc(C(F)(F)F)cc2)c2cccnc2)CC1")
 print(caipora.format_report(pred_c))
