@@ -2,9 +2,6 @@
 
 # TropMol v2.0
 
-
-[![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb)
-[![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-F59E0B?style=flat-square)](LICENSE)
 [![Models & Data: CC BY 4.0](https://img.shields.io/badge/Models%20%26%20Data-CC%20BY%204.0-1682D4?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
@@ -19,8 +16,8 @@
 
 | Module | Target | Curated $N$ | Artifact Size | Blind Test $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | Scaffold Split $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | 100% OOF $Q^2$ (KFold / Scaffold) | Interactive Notebook |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Caipora`** | *T. cruzi* Cruzain ($\text{pIC}_{50}$) | 5,248 | 3.56 MB | 0.767 / **0.790** | 0.750 / **0.786** | **0.769** / **0.683** | [Open in Colab](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb) |
-| **`Boitata`** | Acetylcholinesterase — AChE ($\text{pIC}_{50}$) | 12,636 | 5.61 MB | 0.767 / **0.778** | 0.577 / **0.627** | **0.764** / **0.614** | [Open in Colab](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb) |
+| **`Caipora`** | *T. cruzi* Cruzain ($\text{pIC}_{50}$) | 5,248 | 3.56 MB | 0.767 / **0.790** | 0.750 / **0.786** | **0.769** / **0.683** | [![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb) |
+| **`Boitata`** | Acetylcholinesterase — AChE ($\text{pIC}_{50}$) | 12,636 | 5.61 MB | 0.767 / **0.778** | 0.577 / **0.627** | **0.764** / **0.614** | [![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb) |
 
 ## Installation
 
