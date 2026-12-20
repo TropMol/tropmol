@@ -14,18 +14,29 @@
 
 ## Available Modules & Benchmark Summary
 
-| Module | Target | Curated $N$ | Size | Blind Test $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | Scaffold Split $R^2_{\text{ext}}$ (All / In-AD $\ge 0.35$) | 100% OOF $Q^2$ (KFold / Scaffold) | Interactive Notebook |
+| Module | Target | Curated N | Size | Blind Test R^2_ext (All/In-AD > 0.35)| Scaffold Split R^2_ext (All/In-AD > 0.35) | 100% OOF Q^2 (KFold / Scaffold) | Colab Notebook |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Caipora`** | *T. cruzi* Cruzain ($\text{pIC}_{50}$) | 5,248 | 3.56 MB | 0.767 / **0.790** | 0.750 / **0.786** | **0.769** / **0.683** | [![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb) |
-| **`Boitata`** | Acetylcholinesterase — AChE ($\text{pIC}_{50}$) | 12,636 | 5.61 MB | 0.767 / **0.778** | 0.577 / **0.627** | **0.764** / **0.614** | [![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb) |
+| **`Caipora`** | *T. cruzi* Cruzain (pIC50) | 5,248 | 3.56 MB | 0.767 / **0.790** | 0.750 / **0.786** | **0.769** / **0.683** | [![Open Caipora in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Caipora_v2.ipynb) |
+| **`Boitata`** | Acetylcholinesterase — AChE (pIC50) | 12,636 | 5.61 MB | 0.767 / **0.778** | 0.577 / **0.627** | **0.764** / **0.614** | [![Open Boitatá in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TropMol/tropmol/blob/main/notebooks/TropMol_Boitata_v2.ipynb) |
 
 ## Installation
 
 ```bash
-pip install "git+https://github.com/TropMol/tropmol.git"
+!pip install tropmol
+```
+or
+```bash
+!pip install "git+https://github.com/TropMol/tropmol.git"
+```
 
 # With optional local SHAP explainability:
-pip install "tropmol[shap] @ git+https://github.com/TropMol/tropmol.git"
+```bash
+!pip install tropmol[shap]
+```
+or
+
+```bash
+!pip install "tropmol[shap] @ git+https://github.com/TropMol/tropmol.git"
 ```
 
 > **Runtime compatibility note:** v2.0.0 `.joblib` artifacts were serialized under `Python 3.13`, `NumPy 2.4.6`, and `scikit-learn 1.6.1`. Accordingly, `pyproject.toml` pins `numpy>=2.0` and `scikit-learn>=1.6.0,<1.7` to prevent deserialization mismatches.
