@@ -38,51 +38,21 @@ pip install "tropmol[shap] @ git+https://github.com/TropMol/tropmol.git"
 ```python
 from tropmol import Boitata, Caipora
 
-# Automatically downloads caipora_v2.joblib (3.56 MB) and verifies SHA-256
-caipora = Caipora()
-res = caipora.predict("CC(=O)C(C)N1CCC(N(c2ccc(C(F)(F)F)cc2)c2cccnc2)CC1", confidence="90%")
-print(caipora.format_report(res))
+from tropmol import Boitata, Caipora
 
-# Batch prediction (returns pandas.DataFrame) with conservative scaffold-calibrated intervals
-boitata = Boitata(conformal_profile="oof_scaffold")
-df = boitata.predict_batch([
-    "COc1cc2c(cc1OC)C(=O)C(CC1CCN(Cc3ccccc3)CC1)C2",
-    "Nc1c2c(nc3ccccc13)CCCC2",
-])
-print(df[["pIC50", "ic50_uM", "interval_low", "interval_high", "ad_status"]])
+caipora = Caipora()
+pred_c = caipora.predict("CC(=O)C(C)N1CCC(N(c2ccc(C(F)(F)F)cc2)c2cccnc2)CC1")
+print(caipora.format_report(pred_c))
+
+boitata = Boitata()
+pred_b = boitata.predict("COc1cc2c(cc1OC)C(=O)C(CC1CCN(Cc3ccccc3)CC1)C2")
+print(boitata.format_report(pred_b))
 
 # Optional local SHAP explanation (requires `pip install shap`)
 exp = caipora.explain("CC(=O)C(C)N1CCC(N(c2ccc(C(F)(F)F)cc2)c2cccnc2)CC1")
 print(exp.block_contributions_pct)
 ```
 
-## Command-Line Interface (CLI)
-
-```bash
-tropmol list
-tropmol download --module all
-tropmol predict --module caipora --smiles "CC(=O)C(C)N1CCC(N(c2ccc(C(F)(F)F)cc2)c2cccnc2)CC1"
-tropmol predict --module boitata --input molecules.csv --output predictions.csv
-tropmol info --module caipora
-tropmol sha256 caipora_v2.joblib
-```
-
-## Repository Structure
-
-```text
-tropmol/
-├── pyproject.toml                # Package metadata, dependencies, and CLI entry point
-├── CITATION.cff                  # GitHub "Cite this repository" metadata
-├── LICENSE                       # MIT License (source code)
-├── notebooks/
-│   ├── TropMol_Caipora_v2.ipynb  # Public Google Colab notebook for Cruzain (Caipora)
-│   └── TropMol_Boitata_v2.ipynb  # Public Google Colab notebook for AChE (Boitatá)
-├── scripts/
-│   └── train_production_v2.py    # 100%-data production training & OOF conformal calibration
-├── tropmol/                      # Core Python package
-└── tests/
-    └── test_tropmol.py           # Unit & integration test suite
-```
 
 ## License
 
