@@ -31,7 +31,7 @@ or
 
 # With optional local SHAP explainability:
 ```bash
-!pip install tropmol[shap]
+!pip install "tropmol[shap]"
 ```
 or
 
