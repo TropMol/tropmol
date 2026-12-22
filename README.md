@@ -63,6 +63,77 @@ print(exp.block_contributions_pct)
 ```
 
 
+## Remote MCP Server
+
+TropMol is publicly available as a remote **Model Context Protocol (MCP)** server. Anyone can connect an MCP-compatible AI client (such as Gemini CLI, VS Code / GitHub Copilot, or Cursor) directly to the hosted endpoint without installing Python, RDKit, `scikit-learn`, `shap`, or downloading `.joblib` model files locally.
+
+### Server Details
+
+| Parameter | Value |
+| :--- | :--- |
+| **MCP Endpoint** | `https://tropmol-mcp.onrender.com/mcp` |
+| **Health Check** | `https://tropmol-mcp.onrender.com/health` |
+| **Transport** | Streamable HTTP (`http`) |
+| **Authentication** | None (public access) |
+| **Version / DOI** | TropMol `2.0.2` (`10.5281/zenodo.25538988`) |
+| **Exposed Tools** | `predict_molecule`, `predict_batch`, `explain_molecule`, `standardize_molecule`, `get_tropmol_info` |
+
+> **Cold-Start Note:** The public server runs on Render's free tier (`0.1 CPU`, `512 MB RAM`) and spins down after periods of inactivity. Before your first query, open `https://tropmol-mcp.onrender.com/health` in your browser and wait for `"status": "ok"` (typically 50–60 seconds on a cold start) to prevent client timeouts.
+
+---
+
+### Option 1: Gemini CLI (Terminal — Windows, macOS, or Linux)
+
+1. **Install Node.js (LTS):** Download it from [nodejs.org](https://nodejs.org) (or, on Windows, run `winget install OpenJS.NodeJS.LTS` in PowerShell and reopen the terminal).
+2. **Install the Gemini CLI:**
+   ```bash
+   npm install -g @google/gemini-cli
+   ```
+   *(On Windows PowerShell, if `.ps1` script execution is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force` first.)*
+3. **Register the TropMol MCP server:**
+   ```bash
+   gemini mcp add -s user --transport http tropmol [https://tropmol-mcp.onrender.com/mcp](https://tropmol-mcp.onrender.com/mcp)
+   ```
+4. **Create a working directory and launch the CLI:**
+   ```bash
+   mkdir tropmol-mcp-test && cd tropmol-mcp-test
+   gemini
+   ```
+5. **Trust the folder and authenticate:**
+   * Select **Trust folder** so the CLI enables MCP servers inside this directory.
+   * On the authentication prompt, select **Use Gemini API Key** and paste a key generated from [Google AI Studio](https://aistudio.google.com/apikey).
+6. **Verify the connection:** Inside the chat prompt, run `/mcp` and confirm that `tropmol` is connected with all 5 tools listed.
+
+---
+
+### Option 2: VS Code (GitHub Copilot Agent Mode) or Cursor
+
+1. In VS Code, create `.vscode/mcp.json` in your workspace (or press `Ctrl + Shift + P` → **MCP: Add Server** → **HTTP** and enter `https://tropmol-mcp.onrender.com/mcp`):
+   ```json
+   {
+     "servers": {
+       "tropmol": {
+         "type": "http",
+         "url": "[https://tropmol-mcp.onrender.com/mcp](https://tropmol-mcp.onrender.com/mcp)"
+       }
+     }
+   }
+   ```
+2. Click **Start** above the server block in the editor (if displayed) to initialize the connection.
+3. Open **Copilot Chat** (`Ctrl + Alt + I`), switch the mode selector to **Agent**, and check the **Tools** icon to ensure the 5 `tropmol` tools are enabled.
+
+---
+
+### Example Query
+
+Send the following prompt in either client and approve tool execution when prompted:
+
+> `Use the TropMol MCP server to predict the potency of donepezil against AChE (boitata module) and compute SHAP explainability for the top 5 descriptors.`
+
+
+
+
+
 ## License
 
 * **Source code:** [MIT License](LICENSE).
