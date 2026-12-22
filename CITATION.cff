@@ -2,20 +2,20 @@ cff-version: 1.2.0
 title: "TropMol: Consensus QSAR Models for Neglected Tropical Diseases and Medicinal Chemistry Targets"
 message: "If you use TropMol in your research, please cite this software and the corresponding module publication(s) listed in references."
 type: software
-version: "2.0.0"
-date-released: "2026-12-19"
+version: "2.0.2"
+date-released: "2026-12-22"
 license: MIT
 url: "https://tropmol.paginas.ufsc.br"
 repository-code: "https://github.com/TropMol/tropmol"
-# Uncomment and fill after reserving/publishing the Zenodo record:
-# doi: "10.5281/zenodo.<ZENODO_CONCEPT_ID>"
+DOI: "10.5281/zenodo.25538988"
+Conempt DOI: "10.5281/zenodo.25538989"
 
 authors:
   - family-names: "Döring"
     given-names: "Thiago Henrique"
     email: "tropmol.ufsc@gmail.com"
     affiliation: "Universidade Federal de Santa Catarina (UFSC)"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0000-0002-3611-9105"
 
 keywords:
   - QSAR
