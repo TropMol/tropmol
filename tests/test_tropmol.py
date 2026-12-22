@@ -260,7 +260,7 @@ class TestTropMolPackage(unittest.TestCase):
         cls._tmpdir.cleanup()
 
     def test_version_and_standardization(self) -> None:
-        self.assertEqual(__version__, "2.0.1")
+        self.assertEqual(__version__, "2.0.2")
 
         res_salt = standardize_smiles("CN1CCC[C@H]1c2cccnc2.Cl")
         res_clean = standardize_smiles("CN1CCCC1c2cccnc2")
@@ -436,6 +436,8 @@ class TestTropMolPackage(unittest.TestCase):
             self.assertTrue((spec.github_url or "").startswith(expected_prefix))
             mirrors = dict(spec.mirror_urls())
             self.assertIn("GitHub Releases", mirrors)
+            self.assertIn("Zenodo", mirrors)
+            self.assertTrue(mirrors["Zenodo"].startswith("https://zenodo.org/records/25538989/files/"))
 
 
 if __name__ == "__main__":

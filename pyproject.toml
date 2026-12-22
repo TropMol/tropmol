@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tropmol"
-version = "2.0.1"
+version = "2.0.2"
 description = "Unified Python library for consensus QSAR modeling (HGB+SVR) with applicability domain, adaptive conformal uncertainty, and SHAP interpretability."
 readme = "README.md"
 license = "MIT"
@@ -49,6 +49,7 @@ Homepage = "https://tropmol.paginas.ufsc.br"
 Repository = "https://github.com/TropMol/tropmol"
 Issues = "https://github.com/TropMol/tropmol/issues"
 Releases = "https://github.com/TropMol/tropmol/releases"
+Zenodo = "https://doi.org/10.5281/zenodo.25538988"
 
 [project.optional-dependencies]
 shap = ["shap>=0.43"]

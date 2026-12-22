@@ -7,7 +7,7 @@ from typing import Final
 
 import numpy as np
 
-PACKAGE_VERSION: Final[str] = "2.0.1"
+PACKAGE_VERSION: Final[str] = "2.0.2"
 EXPECTED_SCHEMA_VERSION: Final[str] = "2.0.0"
 
 # Environment variable and default search directories for .joblib artifacts

@@ -20,7 +20,7 @@ DEFAULT_RELEASE_TAG: Final[str] = "v2.0.0"
 # once the Zenodo deposit is published to enable the fallback mirror.
 DEFAULT_ZENODO_RECORD_ID: Final[str] = os.environ.get(
     "TROPMOL_ZENODO_RECORD_ID",
-    "ZENODO_RECORD_ID",
+    "25538989",
 )
 
 # Official SHA-256 digests of the Stage 6 production artifacts
