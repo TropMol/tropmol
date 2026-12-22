@@ -238,5 +238,6 @@ def _warmup() -> None:
 
 
 if __name__ == "__main__":
-    _warmup()
+    if os.environ.get("TROPMOL_WARMUP", "0") == "1":
+        _warmup()
     mcp.run(transport="streamable-http")
