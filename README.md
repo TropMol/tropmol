@@ -81,7 +81,83 @@ TropMol is publicly available as a remote **Model Context Protocol (MCP)** serve
 > **Cold-Start Note:** The public server runs on Render's free tier (`0.1 CPU`, `512 MB RAM`) and spins down after periods of inactivity. Before your first query, open `https://tropmol-mcp.onrender.com/health` in your browser and wait for `"status": "ok"` (typically 50–60 seconds on a cold start) to prevent client timeouts.
 
 ---
+## Web Agents
+---
+### Option 1: Gemini Web (Custom Connector)
 
+You can connect TropMol directly to the Gemini web interface without installing any local CLI or IDE extension *(availability of custom MCP connectors may vary by account or plan)*.
+
+1. **Wake the server (cold start):** Open `https://tropmol-mcp.onrender.com/health` in your browser and wait for `"status": "ok"` (typically 50–60 seconds after inactivity) so tool discovery does not time out.
+2. **Add a custom connector:** Navigate to [gemini.google.com/customize/connectors](https://gemini.google.com/customize/connectors), open the **Connectors** tab, and click **+ Custom**.
+3. **Configure the server fields:**
+   * **Name:** `TropMol`
+   * **Server URL:** `https://tropmol-mcp.onrender.com/mcp`
+   * **Authentication:** None
+   * **Description** *(if requested)*: `QSAR predictions (Caipora and Boitatá) and SHAP explainability for small molecules.`
+4. **Save and enable:** Confirm that **TropMol** is listed and enabled under **Installed**.
+
+#### Usage
+
+* **Persistent availability:** Once enabled in your account, the connector remains available across new conversations—there is no need to re-enable it in each chat.
+* **Tool invocation:** No special syntax or `@` mention is required. Ask in natural language and approve tool execution when prompted. Explicitly mentioning **TropMol**, **Caipora**, or **Boitatá** ensures Gemini calls the live server (`predict_molecule`, `predict_batch`, `explain_molecule`, `standardize_molecule`, or `get_tropmol_info`) instead of answering from general knowledge.
+* **Inactivity timeout:** If the Render free-tier instance has spun down, the first tool call in a new chat may take ~50–60 seconds or time out; simply retry the request once the server wakes up.
+
+#### Example Prompt
+
+> `Use TropMol to predict the potency of donepezil against AChE (boitata module) and compute SHAP explainability for the top 5 descriptors.`
+
+---
+### Option 2: ChatGPT Web (Custom MCP Server)
+
+You can connect TropMol to the ChatGPT web interface as a custom remote MCP server *(availability depends on your ChatGPT plan and workspace permissions)*.
+
+1. **Wake the server (cold start):** Open `https://tropmol-mcp.onrender.com/health` in your browser and wait for `"status": "ok"` (typically 50–60 seconds after inactivity) so tool discovery does not time out.
+2. **Open custom MCP setup:** Go to [chatgpt.com/plugins](https://chatgpt.com/plugins), click **`+`**, and select **Add custom MCP server** *(if this option is not shown, enable **Developer mode** first under **Settings → Security and sign-in** or **Settings → Connectors → Advanced**)*.
+3. **Configure the server fields:**
+   * **Name:** `TropMol`
+   * **Description** *(optional)*: `QSAR predictions (Caipora and Boitatá) and SHAP explainability for small molecules.`
+   * **Connection / Server URL:** `https://tropmol-mcp.onrender.com/mcp`
+   * **Authentication:** None / No authentication
+4. **Create and install:** Review and check **I understand and want to continue**, click **Create as a plugin** (or **Create**), review the discovered tools, and install/enable the plugin.
+
+#### Usage
+
+* **Chat activation:** Open a standard new conversation (avoid temporary chats), type `@` in the prompt box to select **TropMol**, or enable it from the **`+`** menu in the composer.
+* **Tool invocation:** Ask in natural language and confirm tool calls when prompted. Explicitly mentioning **TropMol**, **Caipora**, or **Boitatá** helps ensure ChatGPT invokes the live MCP tools (`predict_molecule`, `predict_batch`, `explain_molecule`, `standardize_molecule`, or `get_tropmol_info`).
+* **Inactivity timeout:** If the Render free-tier instance has spun down, the first tool call may take ~50–60 seconds or time out; simply retry once the server wakes up.
+
+#### Example Prompt
+
+> `@TropMol Use TropMol to predict the potency of donepezil against AChE (boitata module) and compute SHAP explainability for the top 5 descriptors.`
+
+
+---
+
+### Option 3: Claude Web (Custom Connector)
+
+You can connect TropMol directly to [claude.ai](https://claude.ai) as a custom remote MCP connector.
+
+1. **Wake the server (cold start):** Open `https://tropmol-mcp.onrender.com/health` in your browser and wait for `"status": "ok"` (typically 50–60 seconds after inactivity) so tool discovery does not time out.
+2. **Open Connectors:** In Claude, go to **Customize → Connectors** (or click **`+`** in the chat bar → **Connectors → Manage connectors**). *On Team and Enterprise plans, an organization Owner must first add the connector under **Organization settings → Connectors**.*
+3. **Add the custom connector:** Click **Add** (or **`+ Add`**) → **Add custom connector** *(if asked for the connector type, select **Web**)*.
+4. **Configure the server fields:**
+   * **Remote MCP server URL:** `https://tropmol-mcp.onrender.com/mcp` (then click **Continue**)
+   * **Name:** `TropMol`
+   * **Sign-in method / Authentication:** `No sign-in` (or `No sign in`)
+5. **Save and connect:** Click **Add** (and **Connect**, if prompted).
+
+#### Usage
+
+* **Per-chat toggle:** In any conversation, click the **`+`** button at the lower left of the prompt box (or type `/`), hover over **Connectors**, and toggle **TropMol** on.
+* **Tool invocation:** Ask in natural language and approve tool execution when prompted. Mentioning **TropMol**, **Caipora**, or **Boitatá** ensures Claude calls the hosted server (`predict_molecule`, `predict_batch`, `explain_molecule`, `standardize_molecule`, or `get_tropmol_info`).
+* **Inactivity timeout:** If the Render free-tier instance has spun down, the first tool call may take ~50–60 seconds or time out; retry the request once the server wakes up.
+
+#### Example Prompt
+
+> `Use TropMol to predict the potency of donepezil against AChE (boitata module) and compute SHAP explainability for the top 5 descriptors.`
+
+---
+## Command Line
 ### Option 1: Gemini CLI (Terminal — Windows, macOS, or Linux)
 
 1. **Install Node.js (LTS):** Download it from [nodejs.org](https://nodejs.org) (or, on Windows, run `winget install OpenJS.NodeJS.LTS` in PowerShell and reopen the terminal).
