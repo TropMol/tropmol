@@ -5,6 +5,9 @@
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-F59E0B?style=flat-square)](LICENSE)
 [![Models & Data: CC BY 4.0](https://img.shields.io/badge/Models%20%26%20Data-CC%20BY%204.0-1682D4?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
+[![PyPI version](https://img.shields.io/pypi/v/tropmol.svg)](https://pypi.org/project/tropmol/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25538988.svg)](https://doi.org/10.5281/zenodo.25538988)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 </div>
 
