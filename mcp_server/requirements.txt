@@ -1,0 +1,2 @@
+tropmol[shap]>=2.0.2
+mcp>=1.9.0
